@@ -1,4 +1,4 @@
-# Book Finder
+# My library
 
 A small web app that searches the [Open Library API](https://openlibrary.org/developers/api) and lets you save books to a reading list.
 
