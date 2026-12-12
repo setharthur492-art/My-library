@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Library</title>
+  <meta name="theme-color" content="#14233a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>My Library</h1>
+    <p>Search millions of books and save the ones you want to read.</p>
+    <form id="search-form">
+      <input id="query" type="search" placeholder="Try &quot;python&quot; or &quot;Chinua Achebe&quot;" required aria-label="Search books">
+      <button type="submit">Search</button>
+    </form>
+  </header>
+
+  <main>
+    <p id="status" role="status"></p>
+    <section>
+      <h2>Results</h2>
+      <div id="results" class="grid"></div>
+    </section>
+    <section>
+      <div class="list-header">
+        <h2>Reading list</h2>
+        <button id="clear-all" class="secondary" type="button">Clear all</button>
+      </div>
+      <div id="saved" class="grid"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

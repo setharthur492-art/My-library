@@ -1,0 +1,111 @@
+// Book Finder: searches the Open Library API (free, no API key needed).
+const form = document.getElementById("search-form");
+const queryInput = document.getElementById("query");
+const statusEl = document.getElementById("status");
+const resultsEl = document.getElementById("results");
+const savedEl = document.getElementById("saved");
+
+const clearAllButton = document.getElementById("clear-all");
+
+let saved = loadSaved();
+renderSaved();
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  searchBooks(queryInput.value.trim());
+});
+
+async function searchBooks(query) {
+  if (!query) return;
+  statusEl.textContent = "Searching...";
+  resultsEl.innerHTML = "";
+  try {
+    const url = `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=12`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Server returned ${response.status}`);
+    const data = await response.json();
+
+    const books = data.docs.map((doc) => ({
+      id: doc.key,
+      title: doc.title,
+      author: doc.author_name ? doc.author_name[0] : "Unknown author",
+      year: doc.first_publish_year || "Year unknown",
+      cover: doc.cover_i ? `https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg` : null,
+    }));
+
+    statusEl.textContent = books.length ? `${data.numFound.toLocaleString()} books found. Showing ${books.length}.` : "";
+    renderBooks(books, resultsEl, "Save", saveBook, `No books found for "${query}". Try a different search.`);
+  } catch (error) {
+    statusEl.textContent = "Could not load books. Check your internet connection and try again.";
+    console.error(error);
+  }
+}
+
+function renderBooks(books, container, buttonLabel, onClick, emptyMessage) {
+  container.innerHTML = "";
+  if (!books.length) {
+    container.innerHTML = `<p class="empty">${emptyMessage}</p>`;
+    return;
+  }
+  for (const book of books) {
+    const card = document.createElement("article");
+    card.className = "book";
+
+    const cover = book.cover
+      ? Object.assign(document.createElement("img"), { src: book.cover, alt: `Cover of ${book.title}`, loading: "lazy" })
+      : Object.assign(document.createElement("div"), { className: "no-cover", textContent: "No cover" });
+
+    const title = Object.assign(document.createElement("h3"), { textContent: book.title });
+    const info = Object.assign(document.createElement("p"), { textContent: `${book.author}, ${book.year}` });
+    const button = Object.assign(document.createElement("button"), { textContent: buttonLabel });
+    button.addEventListener("click", () => onClick(book));
+
+    card.append(cover, title, info, button);
+    container.append(card);
+  }
+}
+
+function saveBook(book) {
+  if (saved.some((b) => b.id === book.id)) return;
+  saved.push(book);
+  persist();
+  renderSaved();
+}
+
+function removeBook(book) {
+  saved = saved.filter((b) => b.id !== book.id);
+  persist();
+  renderSaved();
+}
+
+function renderSaved() {
+  renderBooks(saved, savedEl, "Remove", removeBook, "Nothing saved yet. Search for a book and press Save.");
+}
+
+// localStorage keeps the reading list after the page is closed.
+function persist() {
+  localStorage.setItem("readingList", JSON.stringify(saved));
+}
+
+function loadSaved() {
+  try {
+    return JSON.parse(localStorage.getItem("readingList")) || [];
+  } catch {
+    return [];
+  }
+}
+
+// Clear all: ask first, then empty the reading list.
+clearAllButton.addEventListener("click", () => {
+  if (saved.length === 0) return;
+  if (confirm("Remove all books from your reading list?")) {
+    saved = [];
+    persist();
+    renderSaved();
+  }
+});
+
+// Lets the app be installed and work offline (needs https, e.g. GitHub Pages).
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("service-worker.js");
+}
