@@ -1,7 +1,7 @@
 // Saves the app files so the page still opens offline.
 // It tries the internet first, so new versions show up right away.
-const CACHE = "my-library-v2";
-const FILES = ["./", "index.html", "style.css", "app.js", "manifest.json", "icon-192.png", "icon-512.png"];
+const CACHE = "my-library-v3";
+const FILES = ["./", "index.html", "style.css", "app.js", "manifest.json", "icon-192.png", "icon-512.png", "header-bg.jpg"];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
