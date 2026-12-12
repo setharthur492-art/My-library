@@ -13,7 +13,9 @@
 <body>
   <header>
     <h1>My Library</h1>
+    <p id="welcome" class="welcome"></p>
     <p>Search millions of books and save the ones you want to read.</p>
+    <button id="change-name" class="link" type="button">Change name</button>
     <form id="search-form">
       <input id="query" type="search" placeholder="Try &quot;python&quot; or &quot;Chinua Achebe&quot;" required aria-label="Search books">
       <button type="submit">Search</button>
@@ -34,6 +36,15 @@
       <div id="saved" class="grid"></div>
     </section>
   </main>
+
+  <dialog id="name-dialog" aria-labelledby="name-title">
+    <form id="name-form" method="dialog">
+      <h2 id="name-title">Welcome to My Library</h2>
+      <label for="name-input">What should we call you?</label>
+      <input id="name-input" type="text" maxlength="30" placeholder="Your first name" autocomplete="given-name" required>
+      <button type="submit">Continue</button>
+    </form>
+  </dialog>
 
   <dialog id="reader" aria-labelledby="reader-title">
     <div class="reader-bar">

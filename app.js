@@ -148,3 +148,41 @@ function closeReader() {
 
 document.getElementById("reader-close").addEventListener("click", closeReader);
 reader.addEventListener("cancel", () => { readerFrame.src = "about:blank"; }); // Esc key
+
+// Welcome: ask for the name once, remember it, and greet the person.
+const nameDialog = document.getElementById("name-dialog");
+const nameForm = document.getElementById("name-form");
+const nameInput = document.getElementById("name-input");
+const welcomeEl = document.getElementById("welcome");
+const changeNameButton = document.getElementById("change-name");
+
+function getName() {
+  try {
+    return localStorage.getItem("userName") || "";
+  } catch {
+    return "";
+  }
+}
+
+function showWelcome() {
+  const name = getName();
+  welcomeEl.textContent = name ? `Welcome, ${name}` : "";
+  changeNameButton.textContent = name ? "Change name" : "Add your name";
+}
+
+nameForm.addEventListener("submit", () => {
+  const name = nameInput.value.trim();
+  if (!name) return;
+  try {
+    localStorage.setItem("userName", name);
+  } catch {}
+  showWelcome();
+});
+
+changeNameButton.addEventListener("click", () => {
+  nameInput.value = getName();
+  nameDialog.showModal();
+});
+
+showWelcome();
+if (!getName()) nameDialog.showModal();
